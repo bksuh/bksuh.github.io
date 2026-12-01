@@ -65,7 +65,7 @@
       <li>Vision-Language Navigation</li>
       <li>Embodied Spatial Memory</li>
       <li>Long-Horizon Navigation</li>
-      <li>SLAM</li>
+      <li class="neon" role="button" tabindex="0">SLAM</li>
     </ul>
   </section>
 
@@ -172,8 +172,11 @@
     }, () => {});
   });
 
-  // easter egg: clicking the Korean name opens a little LiDAR SLAM simulator (easter.js, loaded on demand)
-  document.querySelector('h1 .ko').addEventListener('click', () => import('./easter.js').then(m => m.open()));
+  // easter egg: the flickering neon SLAM tag opens a little LiDAR SLAM simulator (easter.js, loaded on demand)
+  const openEgg = () => import('./easter.js').then(m => m.open());
+  const slamTag = document.querySelector('.interests .neon');
+  slamTag.addEventListener('click', openEgg);
+  slamTag.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEgg(); } });
 
   // latest 10 albums in a horizontal strip; the whole Gallery section (and its nav link) hides while there are none
   const recent = sortedAlbums().slice(0, 10);

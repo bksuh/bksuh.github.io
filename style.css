@@ -86,9 +86,7 @@ nav a.active::after { transform: scaleX(1); }
 /* header */
 header { display: grid; grid-template-columns: 1fr 200px; gap: 40px; align-items: center; padding: 56px 0 40px; }
 h1 { font-size: 34px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
-.ko { color: var(--muted); font-weight: 400; font-size: 20px; margin-left: 6px; }
-h1 .ko { cursor: default; user-select: none; }   /* secretly clickable: opens easter.js */
-.role { color: var(--muted); margin: 0 0 18px; }
+.ko { color: var(--muted); font-weight: 400; font-size: 20px; margin-left: 6px; }.role { color: var(--muted); margin: 0 0 18px; }
 .bio p { margin: 0 0 12px; }
 .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; font-size: 14px; }
 /* pill buttons, same look as the Research Interests tags */
@@ -126,6 +124,20 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: 
 
 .interests { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
 .interests li { background: var(--tag-bg); color: var(--accent); padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+/* SLAM: same pill as the others, but its outline glows and flickers like neon in the accent colour
+   (the text stays plain); clicking it opens the LiDAR SLAM easter egg (easter.js) */
+.interests li.neon {
+  cursor: pointer; user-select: none;
+  box-shadow: 0 0 0 1px currentColor, 0 0 12px -1px currentColor;
+  animation: neon-flicker 5s infinite; transition: transform .15s;
+}
+.interests li.neon:hover, .interests li.neon:focus-visible { transform: scale(1.06); outline: none;
+  box-shadow: 0 0 0 1px currentColor, 0 0 18px 1px currentColor; }
+@keyframes neon-flicker {
+  0%, 17%, 21%, 23%, 52%, 56%, 100% { box-shadow: 0 0 0 1px currentColor, 0 0 12px -1px currentColor; }
+  19%, 22%, 54% { box-shadow: 0 0 0 1px transparent, 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .interests li.neon { animation: none; } }
 
 .news { list-style: none; padding: 0; margin: 0; }
 .news li { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 6px 0; }
