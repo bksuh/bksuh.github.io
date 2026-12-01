@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery · Bokeon Suh</title>
+<link rel="icon" href="media/favicons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="media/favicons/favicon-96x96.png" sizes="96x96">
+<link rel="apple-touch-icon" href="media/favicons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="media/favicons/favicon-96x96.png" alt="">Bokeon Suh</a>
+    <button class="theme-toggle" type="button" title="Dark / Light"><i class="fa-solid fa-circle-half-stroke"></i></button>
+    <a href="index.html#about">About me</a>
+    <a href="index.html#news">News</a>
+    <a href="index.html#publications">Publications</a>
+    <a href="gallery.html" class="active">Gallery</a>
+    <a href="index.html#education">Education</a>
+    <!-- CV: replace "#" with the external PDF link -->
+    <a class="cv" href="#" target="_blank" rel="noopener">CV</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div id="list">
+    <h1 class="page-title">Gallery</h1>
+    <div class="chips"></div>
+    <div id="years"></div>
+  </div>
+
+  <div id="album" hidden>
+    <a class="back" href="gallery.html">← All albums</a>
+    <h1></h1>
+    <p class="meta"></p>
+    <div class="photos"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 Bokeon Suh</div>
+</footer>
+
+<dialog id="lightbox">
+  <button class="nav prev" aria-label="Previous">‹</button>
+  <figure><div class="stage"></div><figcaption></figcaption></figure>
+  <button class="nav next" aria-label="Next">›</button>
+</dialog>
+
+<script src="gallery-data.js"></script>
+<script src="albums.js"></script>
+<script>
+  const $ = s => document.querySelector(s);
+  const listEl = $('#list'), albumEl = $('#album'), photosEl = $('#album .photos'), box = $('#lightbox');
+
+  // filter chips: one per category folder under media/gallery/ that has albums
+  const TAG_LABELS = { conferences: 'Conferences', 'grad-school': 'Grad School', personal: 'Personal' };
+  const label = t => TAG_LABELS[t] || t.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  const tags = [...new Set(ALBUMS.map(a => a.tag))];
+  $('.chips').innerHTML = tags.length > 1
+    ? ['all', ...tags].map(t => `<button data-tag="${t}" aria-pressed="false">${t === 'all' ? 'All' : label(t)}</button>`).join('')
+    : '';
+
+  function renderList(tag) {
+    const list = sortedAlbums().filter(a => tag === 'all' || a.tag === tag);
+    if (!list.length) {
+      $('#years').innerHTML = '<p class="empty">No albums yet.</p>';
+      return;
+    }
+    const years = [...new Set(list.map(a => a.date.slice(0, 4)))];
+    $('#years').innerHTML = years.map(y => {
+      const inYear = list.filter(a => a.date.startsWith(y));
+      const months = [...new Set(inYear.map(a => a.date.slice(5)))];   // '' for year-only albums
+      return `<h2 class="year">${y}</h2>` + months.map(m => `
+        <div class="month">
+          <span>${m ? new Date(y, m - 1).toLocaleDateString('en-US', { month: 'short' }) : ''}</span>
+          <div class="albums">${inYear.filter(a => a.date.slice(5) === m).map(albumCard).join('')}</div>
+        </div>`).join('');
+    }).join('');
+    document.querySelectorAll('.chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tag === tag));
+  }
+  $('.chips').addEventListener('click', e => { if (e.target.dataset.tag) renderList(e.target.dataset.tag); });
+
+  let cur, idx;
+  function route() {
+    // album id in ?album=; #id still accepted
+    const id = new URLSearchParams(location.search).get('album') || location.hash.slice(1);
+    cur = ALBUMS.find(a => a.id === id);
+    listEl.hidden = !!cur;
+    albumEl.hidden = !cur;
+    if (!cur) return;
+    document.title = `${cur.title} · Gallery · Bokeon Suh`;
+    $('#album h1').textContent = cur.title;
+    $('#album .meta').textContent = [cur.place, fmtDate(cur.date), countLabel(cur)].filter(Boolean).join(' · ');
+    photosEl.innerHTML = cur.items.map((p, i) => `
+      <figure data-i="${i}" class="${isVideo(p.src) ? 'video' : ''}">${media(p.src, p.caption)}${p.caption ? `<figcaption>${p.caption}</figcaption>` : ''}</figure>`).join('');
+  }
+
+  function show(i) {
+    const n = cur.items.length;
+    idx = (i + n) % n;
+    const p = cur.items[idx];
+    box.querySelector('.stage').innerHTML = isVideo(p.src)
+      ? `<video src="${p.src}" controls autoplay playsinline></video>`
+      : `<img src="${p.src}" alt="${p.caption}">`;
+    box.querySelector('figcaption').textContent = [p.caption, `${idx + 1} / ${n}`].filter(Boolean).join('  ·  ');
+  }
+  photosEl.addEventListener('click', e => {
+    const f = e.target.closest('figure');
+    if (f) { show(+f.dataset.i); box.showModal(); zoomFrom(f); }
+  });
+
+  // grow the full-size image out of the clicked thumbnail
+  function zoomFrom(fig) {
+    const img = box.querySelector('.stage img');
+    if (!img || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const from = fig.querySelector('img').getBoundingClientRect();
+    const run = () => {
+      const to = img.getBoundingClientRect();
+      img.animate([
+        { transformOrigin: 'top left', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})` },
+        { transformOrigin: 'top left', transform: 'none' },
+      ], { duration: 300, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+    };
+    img.complete ? run() : img.addEventListener('load', run, { once: true });
+  }
+  $('.prev').addEventListener('click', () => show(idx - 1));
+  $('.next').addEventListener('click', () => show(idx + 1));
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  box.addEventListener('close', () => box.querySelector('.stage').innerHTML = '');
+  box.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') show(idx - 1);
+    if (e.key === 'ArrowRight') show(idx + 1);
+  });
+
+  renderList('all');
+  route();
+</script>
+
+</body>
+</html>

@@ -1,4 +1,202 @@
----
-layout: home
-# Index page
----
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bokeon Suh</title>
+<meta name="description" content="Bokeon Suh — Integrated M.S./Ph.D. student at DGIST APRL working on vision-language navigation and SLAM.">
+<meta property="og:title" content="Bokeon Suh">
+<meta property="og:description" content="Integrated M.S./Ph.D. student at DGIST APRL working on vision-language navigation and SLAM.">
+<meta property="og:image" content="https://bksuh.github.io/media/og-image.png">
+<link rel="icon" href="media/favicons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="media/favicons/favicon-96x96.png" sizes="96x96">
+<link rel="apple-touch-icon" href="media/favicons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="media/favicons/favicon-96x96.png" alt="">Bokeon Suh</a>
+    <button class="theme-toggle" type="button" title="Dark / Light"><i class="fa-solid fa-circle-half-stroke"></i></button>
+    <a href="#about">About me</a>
+    <a href="#news">News</a>
+    <a href="#publications">Publications</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#education">Education</a>
+    <!-- CV: replace "#" with the external PDF link -->
+    <a class="cv" href="#" target="_blank" rel="noopener">CV</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <header id="about">
+    <div>
+      <h1>Bokeon Suh<span class="ko" lang="ko">서보건</span></h1>
+      <p class="role">Integrated M.S./Ph.D. Student · <a href="https://team-aprl.github.io/">APRL</a>, DGIST</p>
+      <div class="bio">
+        <p>I am an integrated M.S./Ph.D. student in the Department of Robotics and Mechatronics Engineering at
+          <b>DGIST</b>, working in the <a href="https://team-aprl.github.io/">Autonomy and Perceptual Robotics Lab (APRL)</a>
+          under the supervision of <a href="https://gisbi-kim.github.io/">Prof. Giseop Kim</a>.</p>
+        <p>My research focuses on <b>vision-language navigation</b> and <b>SLAM applications</b>,
+          with an emphasis on robots that follow goals and instructions reliably over long horizons in the real world.</p>
+      </div>
+      <div class="links">
+        <a class="email" role="button" tabindex="0" aria-expanded="false" aria-controls="email-panel"><i class="fa-solid fa-envelope"></i>Email</a>
+        <a href="https://scholar.google.com/citations?user=ZawXymQAAAAJ"><i class="fa-brands fa-google-scholar"></i>Scholar</a>
+        <a href="https://github.com/bksuh"><i class="fa-brands fa-github"></i>GitHub</a>
+        <a href="https://www.linkedin.com/in/bksuh"><i class="fa-brands fa-linkedin"></i>LinkedIn</a>
+        <a href="https://orcid.org/0009-0007-7653-1608"><i class="fa-brands fa-orcid"></i>ORCID</a>
+        <a href="https://team-aprl.github.io/"><i class="fa-solid fa-flask"></i>Lab</a>
+      </div>
+      <div class="email-panel" id="email-panel" aria-hidden="true">
+        <div><span class="addr"><i class="fa-solid fa-envelope"></i><span>bksuh [at] dgist.ac.kr</span><button type="button" class="copy">Copy</button></span></div>
+      </div>
+    </div>
+    <img class="photo" src="media/profile.jpg" alt="Bokeon Suh">
+  </header>
+
+  <section>
+    <h2>Research Interests</h2>
+    <ul class="interests">
+      <li>Vision-Language Navigation</li>
+      <li>Embodied Spatial Memory</li>
+      <li>Long-Horizon Navigation</li>
+      <li>SLAM</li>
+    </ul>
+  </section>
+
+  <section id="news">
+    <h2>News</h2>
+    <ul class="news">
+      <li><time>2026.04</time><span>Paper on long-horizon robot navigation accepted to the <b>IFAC World Congress 2026</b>.</span></li>
+      <li><time>2026.02</time><span><b>ScaleMaster</b> accepted to <b>ICRA 2026</b>.</span></li>
+      <li><time>2025.10</time><span>Two workshop papers presented at <b>IROS 2025</b>.</span></li>
+      <li><time>2025.09</time><span>Started the integrated M.S./Ph.D. program at <b>APRL</b>, DGIST.</span></li>
+    </ul>
+  </section>
+
+  <section id="publications">
+    <h2>Publications</h2>
+
+    <h3 class="sub">International</h3>
+
+    <article class="pub">
+      <div class="thumb">IFAC 2026</div>
+      <div>
+        <h3>What Matters for Real-World Long-Horizon Robot Navigation?: An Experimental Study of Implicit Goals and Sparse Memory</h3>
+        <p class="authors"><b>Bokeon Suh</b>, Hyoseok Ju, Giseop Kim</p>
+        <p class="venue">International Federation of Automatic Control World Congress (IFAC), 2026</p>
+        <div class="pub-links">
+          <span class="type conference">Conference</span><a href="https://team-aprl.github.io/assets/publications/bsuh-long-horizon-navigation-ifac-2026.pdf">PDF</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="pub">
+      <div class="thumb">ICRA 2026</div>
+      <div>
+        <h3>Have We Mastered Scale in Deep Monocular Visual SLAM? The ScaleMaster Dataset and Benchmark</h3>
+        <p class="authors">Hyoseok Ju, <b>Bokeon Suh</b>, Giseop Kim</p>
+        <p class="venue">IEEE International Conference on Robotics and Automation (ICRA), 2026</p>
+        <div class="pub-links">
+          <span class="type conference">Conference</span><a href="https://arxiv.org/abs/2602.18174">arXiv</a><a href="https://arxiv.org/pdf/2602.18174">PDF</a><a href="https://scalemaster-dataset.github.io/">Project</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="pub">
+      <div class="thumb">IROS 2025 WS</div>
+      <div>
+        <h3>Where to Fuse in the VLM Era: A Survey on Integrating Knowledge into Object Goal Navigation</h3>
+        <p class="authors"><b>Bokeon Suh</b>, Jiseon Kim, Giseop Kim</p>
+        <p class="venue">IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) Workshop, 2025</p>
+        <div class="pub-links">
+          <span class="type workshop">Workshop</span><a href="https://openreview.net/forum?id=RVrryGz8uS">OpenReview</a><a href="https://openreview.net/pdf?id=RVrryGz8uS">PDF</a><a href="https://heai-iros25-workshop.github.io/">Workshop</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="pub">
+      <div class="thumb">IROS 2025 WS</div>
+      <div>
+        <h3>Towards Human-Like Instruction Navigation in Real-World</h3>
+        <p class="authors">Jiseon Kim, Daeun Song, <b>Bokeon Suh</b>, Hyoseok Ju, Yumin Lee, Xuesu Xiao, Giseop Kim</p>
+        <p class="venue">IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) Workshop, 2025</p>
+        <div class="pub-links">
+          <span class="type workshop">Workshop</span><a href="https://openreview.net/forum?id=24CzNQY4Ms">OpenReview</a><a href="https://openreview.net/pdf?id=24CzNQY4Ms">PDF</a><a href="https://heai-iros25-workshop.github.io/">Workshop</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="gallery">
+    <div class="sec-head"><h2>Gallery</h2><a href="gallery.html">View all →</a></div>
+    <div class="albums" id="recent-albums"></div>
+  </section>
+
+  <section id="education">
+    <h2>Education</h2>
+    <ul class="timeline">
+      <li><span class="when">2025 – present</span><span class="what"><b>Integrated M.S./Ph.D., Robotics and Mechatronics Engineering</b> — DGIST, Daegu, South Korea<span>Advisor: Prof. Giseop Kim</span></span></li>
+      <li><span class="when">2019 – 2025</span><span class="what"><b>B.S., Electrical Engineering</b> — Kyungpook National University, Daegu, South Korea</span></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">© 2026 Bokeon Suh</div>
+</footer>
+
+<script src="gallery-data.js"></script>
+<script src="albums.js"></script>
+<script>
+  // Email: toggles a panel with the [at] address; Copy puts the real address on the clipboard
+  const emailBtn = document.querySelector('.links .email'), emailPanel = document.getElementById('email-panel');
+  const toggleEmail = () => {
+    const open = emailPanel.classList.toggle('open');
+    emailBtn.setAttribute('aria-expanded', open);
+    emailPanel.setAttribute('aria-hidden', !open);
+  };
+  emailBtn.addEventListener('click', toggleEmail);
+  emailBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleEmail(); } });
+  emailPanel.querySelector('.copy').addEventListener('click', e => {
+    const btn = e.currentTarget;
+    navigator.clipboard.writeText(['bksuh', 'dgist.ac.kr'].join('@')).then(() => {
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+    }, () => {});
+  });
+
+  // latest 4 albums; the whole Gallery section (and its nav link) hides while there are none
+  const recent = sortedAlbums().slice(0, 4);
+  document.getElementById('recent-albums').innerHTML = recent.map(albumCard).join('');
+  document.getElementById('gallery').hidden = !recent.length;
+  document.querySelector('nav a[href="#gallery"]').hidden = !recent.length;
+
+  // highlight the nav link of the section currently in view
+  const links = [...document.querySelectorAll('nav a[href^="#"]:not(.brand):not(.cv)')].filter(a => !a.hidden);
+  // active = the last section whose top has passed just below the sticky nav; at the very bottom, the last section
+  // (a clicked link keeps its highlight there even if the page can't scroll its section all the way up)
+  const sections = links.map(a => document.querySelector(a.hash));
+  let picked = sections.find(s => '#' + s.id === location.hash) || null;
+  links.forEach((a, i) => a.addEventListener('click', () => { picked = sections[i]; }));
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, () => { picked = null; }, { passive: true }));
+  function spy() {
+    const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    let cur = sections[0];
+    for (const s of sections) if (s.getBoundingClientRect().top <= 120) cur = s;
+    if (atBottom) cur = picked && picked.getBoundingClientRect().top < innerHeight ? picked : sections[sections.length - 1];
+    links.forEach(a => a.classList.toggle('active', a.hash === '#' + cur.id));
+  }
+  addEventListener('scroll', spy, { passive: true });
+  addEventListener('resize', spy);
+  spy();
+</script>
+
+</body>
+</html>
