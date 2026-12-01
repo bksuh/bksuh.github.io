@@ -172,6 +172,9 @@
     }, () => {});
   });
 
+  // easter egg: clicking the Korean name opens a little LiDAR SLAM simulator (easter.js, loaded on demand)
+  document.querySelector('h1 .ko').addEventListener('click', () => import('./easter.js').then(m => m.open()));
+
   // latest 10 albums in a horizontal strip; the whole Gallery section (and its nav link) hides while there are none
   const recent = sortedAlbums().slice(0, 10);
   document.getElementById('recent-albums').innerHTML = recent.length ? albumStrip(recent) : '';
