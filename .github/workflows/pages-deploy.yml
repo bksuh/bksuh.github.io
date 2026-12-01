@@ -30,10 +30,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Photos are not in this public repo: they live in the private repo bksuh/bksuh-gallery,
+      # read here with a read-only deploy key (secret GALLERY_DEPLOY_KEY).
+      - name: Checkout gallery photos
+        uses: actions/checkout@v4
+        with:
+          repository: bksuh/bksuh-gallery
+          ssh-key: ${{ secrets.GALLERY_DEPLOY_KEY }}
+          path: media/gallery
+
+      - name: Build gallery data
+        run: |
+          python3 scripts/build_gallery.py
+          rm -rf media/gallery/.git
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
 
-      # Plain static site: no build step, the repo root is the site.
+      # Plain static site otherwise: the repo root (plus the photos above) is the site.
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:

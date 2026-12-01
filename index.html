@@ -135,7 +135,7 @@
 
   <section id="gallery">
     <div class="sec-head"><h2>Gallery</h2><a href="gallery.html">View all →</a></div>
-    <div class="albums" id="recent-albums"></div>
+    <div id="recent-albums"></div>
   </section>
 
   <section id="education">
@@ -172,9 +172,10 @@
     }, () => {});
   });
 
-  // latest 4 albums; the whole Gallery section (and its nav link) hides while there are none
-  const recent = sortedAlbums().slice(0, 4);
-  document.getElementById('recent-albums').innerHTML = recent.map(albumCard).join('');
+  // latest 10 albums in a horizontal strip; the whole Gallery section (and its nav link) hides while there are none
+  const recent = sortedAlbums().slice(0, 10);
+  document.getElementById('recent-albums').innerHTML = recent.length ? albumStrip(recent) : '';
+  initStrips(document.getElementById('recent-albums'));
   document.getElementById('gallery').hidden = !recent.length;
   document.querySelector('nav a[href="#gallery"]').hidden = !recent.length;
 

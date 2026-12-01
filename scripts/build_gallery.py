@@ -3,11 +3,17 @@
 
     python3 scripts/build_gallery.py
 
+media/gallery/ is a checkout of the private repo bksuh/bksuh-gallery, not part of this repo, and
+gallery-data.js is not committed either: the deploy workflow checks the photos out and runs this
+script itself. So to publish photo changes, commit and push inside media/gallery/, then redeploy
+(push this repo, or "Run workflow" on the Deploy action).
+
 Layout:
     media/gallery/<category>/<YYYY-MM>_<slug>/     (or <YYYY>_<slug> for year-long albums)
         album.json   {"title": "ICRA 2026", "place": "Vienna, Austria",
-                      "cover": "03.jpg", "captions": {"01.jpg": "My poster"}}   (all optional)
-        *.jpg *.jpeg *.png *.webp *.gif            photos, shown in filename order
+                      "cover": "03.jpg", "captions": {"01.jpg": "My poster"},
+                      "order": ["03.jpg", "01.jpg"], "hidden": true}   (all optional)
+        *.jpg *.jpeg *.png *.webp *.gif            photos, shown in "order" first, then by filename
         *.mp4 *.webm                               videos
 
 <category> is the filter tag on gallery.html: conferences | grad-school | personal.
@@ -53,10 +59,22 @@ def build():
         if not files:
             continue
 
+        # album.json "order" lists filenames to show first, in that order; the rest follow by filename
+        order = meta.get('order', [])
+        for name in order:
+            if not (d / name).exists():
+                print(f'warn {meta_file.relative_to(ROOT)}: order lists {name}, which is not in the folder')
+        rank = {name: i for i, name in enumerate(order)}
+        files.sort(key=lambda f: (rank.get(f.name, len(rank)), f.name))
+
         captions = meta.get('captions', {})
         photos = [f for f in files if f.suffix.lower() not in {'.mp4', '.webm'}]
-        cover = d / meta['cover'] if 'cover' in meta else (photos or files)[0]
-        albums.append({
+        cover = d / meta['cover'] if 'cover' in meta else None
+        if cover is None or not cover.exists():
+            if cover is not None:
+                print(f'warn {meta_file.relative_to(ROOT)}: cover {meta["cover"]} not found, using the first photo')
+            cover = (photos or files)[0]
+        album = {
             'id': d.name,
             'tag': d.parent.name,
             'title': meta.get('title', slug),
@@ -64,7 +82,12 @@ def build():
             'date': date,
             'cover': url(cover),
             'items': [{'src': url(f), 'caption': captions.get(f.name, '')} for f in files],
-        })
+        }
+        # "hidden": true keeps the album off the home page and the gallery list; it only shows
+        # after clicking the emoji next to the Gallery title
+        if meta.get('hidden'):
+            album['hidden'] = True
+        albums.append(album)
     return albums
 
 

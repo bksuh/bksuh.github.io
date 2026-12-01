@@ -1,3 +1,4 @@
+// Shared page script: dark/light theme, plus the CV placeholder note at the bottom.
 // Dark/light theme. Loaded in <head> so the saved theme applies before first paint.
 // No saved choice → follow the OS setting (handled in style.css via prefers-color-scheme).
 (() => {
@@ -21,5 +22,29 @@
         label();
       });
     });
+  });
+})();
+
+// Nav CV link with no PDF yet (href="#"): show a short "To be added…" note under it instead of jumping.
+// Once the href is a real URL the link just opens it.
+(() => {
+  let tip, timer;
+  document.addEventListener('click', e => {
+    const a = e.target.closest('nav a.cv');
+    if (!a || (a.getAttribute('href') || '#') !== '#') return;
+    e.preventDefault();
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.className = 'nav-tip';
+      tip.setAttribute('role', 'status');
+      document.body.append(tip);
+    }
+    tip.textContent = 'To be added… 😊';
+    const r = a.getBoundingClientRect();
+    tip.style.top = `${r.bottom + 10}px`;
+    tip.style.right = `${Math.max(8, innerWidth - r.right - 8)}px`;
+    tip.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => tip.classList.remove('show'), 1600);
   });
 })();

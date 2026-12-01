@@ -28,18 +28,9 @@
 </nav>
 
 <main class="wrap">
-  <div id="list">
-    <h1 class="page-title">Gallery</h1>
-    <div class="chips"></div>
-    <div id="years"></div>
-  </div>
-
-  <div id="album" hidden>
-    <a class="back" href="gallery.html">← All albums</a>
-    <h1></h1>
-    <p class="meta"></p>
-    <div class="photos"></div>
-  </div>
+  <h1 class="page-title">Gallery<span class="secret" aria-hidden="true">🦒</span></h1>
+  <div class="chips"></div>
+  <div id="years"></div>
 </main>
 
 <footer>
@@ -56,51 +47,75 @@
 <script src="albums.js"></script>
 <script>
   const $ = s => document.querySelector(s);
-  const listEl = $('#list'), albumEl = $('#album'), photosEl = $('#album .photos'), box = $('#lightbox');
+  const box = $('#lightbox');
 
   // filter chips: one per category folder under media/gallery/ that has albums
   const TAG_LABELS = { conferences: 'Conferences', 'grad-school': 'Grad School', personal: 'Personal' };
   const label = t => TAG_LABELS[t] || t.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-  const tags = [...new Set(ALBUMS.map(a => a.tag))];
-  $('.chips').innerHTML = tags.length > 1
-    ? ['all', ...tags].map(t => `<button data-tag="${t}" aria-pressed="false">${t === 'all' ? 'All' : label(t)}</button>`).join('')
-    : '';
+  let withHidden = false;   // flipped by the emoji next to the title
+  // chips come from visible albums only, so a category holding just hidden albums never gets a chip
+  function renderChips() {
+    const tags = [...new Set(sortedAlbums().map(a => a.tag))];
+    $('.chips').innerHTML = tags.length > 1
+      ? ['all', ...tags].map(t => `<button data-tag="${t}" aria-pressed="false">${t === 'all' ? 'All' : label(t)}</button>`).join('')
+      : '';
+  }
+
+  // one row per album, grouped by year; the album's photos scroll sideways
+  const albumRow = a => `
+    <article class="album-row" id="${a.id}">
+      <div class="album-head">
+        <b>${a.title}</b>
+        <span class="meta">${[a.place, fmtDate(a.date), countLabel(a)].filter(Boolean).join(' · ')}</span>
+      </div>
+      <div class="strip-wrap">
+        <button class="strip-btn prev" type="button" aria-label="Scroll left">‹</button>
+        <div class="strip">${a.items.map((p, i) => `
+          <figure data-album="${a.id}" data-i="${i}" class="${isVideo(p.src) ? 'video' : ''}">${media(p.src, p.caption)}</figure>`).join('')}
+        </div>
+        <button class="strip-btn next" type="button" aria-label="Scroll right">›</button>
+      </div>
+    </article>`;
 
   function renderList(tag) {
-    const list = sortedAlbums().filter(a => tag === 'all' || a.tag === tag);
+    const list = sortedAlbums(withHidden).filter(a => tag === 'all' || a.tag === tag);
     if (!list.length) {
       $('#years').innerHTML = '<p class="empty">No albums yet.</p>';
       return;
     }
-    const years = [...new Set(list.map(a => a.date.slice(0, 4)))];
-    $('#years').innerHTML = years.map(y => {
-      const inYear = list.filter(a => a.date.startsWith(y));
-      const months = [...new Set(inYear.map(a => a.date.slice(5)))];   // '' for year-only albums
-      return `<h2 class="year">${y}</h2>` + months.map(m => `
-        <div class="month">
-          <span>${m ? new Date(y, m - 1).toLocaleDateString('en-US', { month: 'short' }) : ''}</span>
-          <div class="albums">${inYear.filter(a => a.date.slice(5) === m).map(albumCard).join('')}</div>
-        </div>`).join('');
-    }).join('');
+    // revealed hidden albums go first, above the year groups
+    const secret = list.filter(a => a.hidden), dated = list.filter(a => !a.hidden);
+    const years = [...new Set(dated.map(a => a.date.slice(0, 4)))];
+    $('#years').innerHTML = secret.map(albumRow).join('') + years.map(y =>
+      `<h2 class="year">${y}</h2>` + dated.filter(a => a.date.startsWith(y)).map(albumRow).join('')).join('');
+    initStrips($('#years'));
     document.querySelectorAll('.chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tag === tag));
   }
   $('.chips').addEventListener('click', e => { if (e.target.dataset.tag) renderList(e.target.dataset.tag); });
 
-  let cur, idx;
+  // the emoji next to the title shows / hides the albums marked "hidden"; when shown, jump to the first one
+  $('.secret').addEventListener('click', () => {
+    withHidden = !withHidden;
+    renderChips();
+    renderList('all');
+    const first = withHidden && ALBUMS.find(a => a.hidden);
+    if (first) flash(document.getElementById(first.id));
+  });
+
+  // links from the home page (gallery.html?album=<id> or #<id>) scroll to that album and flash it
   function route() {
-    // album id in ?album=; #id still accepted
-    const id = new URLSearchParams(location.search).get('album') || location.hash.slice(1);
-    cur = ALBUMS.find(a => a.id === id);
-    listEl.hidden = !!cur;
-    albumEl.hidden = !cur;
-    if (!cur) return;
-    document.title = `${cur.title} · Gallery · Bokeon Suh`;
-    $('#album h1').textContent = cur.title;
-    $('#album .meta').textContent = [cur.place, fmtDate(cur.date), countLabel(cur)].filter(Boolean).join(' · ');
-    photosEl.innerHTML = cur.items.map((p, i) => `
-      <figure data-i="${i}" class="${isVideo(p.src) ? 'video' : ''}">${media(p.src, p.caption)}${p.caption ? `<figcaption>${p.caption}</figcaption>` : ''}</figure>`).join('');
+    const id = new URLSearchParams(location.search).get('album') || decodeURIComponent(location.hash.slice(1));
+    flash(id && document.getElementById(id));
+  }
+  function flash(row) {
+    if (!row) return;
+    row.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    row.classList.add('flash');
+    setTimeout(() => row.classList.remove('flash'), 1600);
   }
 
+  // lightbox over the clicked album's photos
+  let cur, idx;
   function show(i) {
     const n = cur.items.length;
     idx = (i + n) % n;
@@ -108,18 +123,22 @@
     box.querySelector('.stage').innerHTML = isVideo(p.src)
       ? `<video src="${p.src}" controls autoplay playsinline></video>`
       : `<img src="${p.src}" alt="${p.caption}">`;
-    box.querySelector('figcaption').textContent = [p.caption, `${idx + 1} / ${n}`].filter(Boolean).join('  ·  ');
+    box.querySelector('figcaption').textContent = [cur.title, p.caption, `${idx + 1} / ${n}`].filter(Boolean).join('  ·  ');
   }
-  photosEl.addEventListener('click', e => {
-    const f = e.target.closest('figure');
-    if (f) { show(+f.dataset.i); box.showModal(); zoomFrom(f); }
+  $('#years').addEventListener('click', e => {
+    const f = e.target.closest('figure[data-album]');
+    if (!f) return;
+    cur = ALBUMS.find(a => a.id === f.dataset.album);
+    show(+f.dataset.i);
+    box.showModal();
+    zoomFrom(f);
   });
 
   // grow the full-size image out of the clicked thumbnail
   function zoomFrom(fig) {
-    const img = box.querySelector('.stage img');
-    if (!img || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const from = fig.querySelector('img').getBoundingClientRect();
+    const img = box.querySelector('.stage img'), thumb = fig.querySelector('img');
+    if (!img || !thumb || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const from = thumb.getBoundingClientRect();
     const run = () => {
       const to = img.getBoundingClientRect();
       img.animate([
@@ -129,15 +148,25 @@
     };
     img.complete ? run() : img.addEventListener('load', run, { once: true });
   }
-  $('.prev').addEventListener('click', () => show(idx - 1));
-  $('.next').addEventListener('click', () => show(idx + 1));
+  box.querySelector('.prev').addEventListener('click', () => show(idx - 1));
+  box.querySelector('.next').addEventListener('click', () => show(idx + 1));
   box.addEventListener('click', e => { if (e.target === box) box.close(); });
   box.addEventListener('close', () => box.querySelector('.stage').innerHTML = '');
   box.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft') show(idx - 1);
     if (e.key === 'ArrowRight') show(idx + 1);
   });
+  // swipe left/right in the lightbox on touch screens
+  let touchX = null;
+  box.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
+  });
 
+  renderChips();
   renderList('all');
   route();
 </script>
