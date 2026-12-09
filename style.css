@@ -13,6 +13,7 @@
   --journal-bg: #f3e8ff;    --journal-fg: #6b21a8;
   --conference-bg: #eaf1ff; --conference-fg: #1d4ed8;
   --workshop-bg: #e3f5ea;   --workshop-fg: #15803d;
+  --preprint-bg: #fdf0dc;   --preprint-fg: #b45309;
 }
 
 /* dark theme: follows the OS unless the toggle picked one (data-theme on <html>, set by theme.js) */
@@ -25,6 +26,7 @@
     --journal-bg: #2c1f45;    --journal-fg: #d8b4fe;
     --conference-bg: #1b2a4a; --conference-fg: #93c5fd;
     --workshop-bg: #15331f;   --workshop-fg: #86efac;
+    --preprint-bg: #3a2a12;   --preprint-fg: #fcd34d;
   }
 }
 :root[data-theme="dark"] {
@@ -35,6 +37,7 @@
   --journal-bg: #2c1f45;    --journal-fg: #d8b4fe;
   --conference-bg: #1b2a4a; --conference-fg: #93c5fd;
   --workshop-bg: #15331f;   --workshop-fg: #86efac;
+  --preprint-bg: #3a2a12;   --preprint-fg: #fcd34d;
 }
 
 * { box-sizing: border-box; }
@@ -167,6 +170,7 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: 
 .type.journal    { background: var(--journal-bg); color: var(--journal-fg); }
 .type.conference { background: var(--conference-bg); color: var(--conference-fg); }
 .type.workshop   { background: var(--workshop-bg); color: var(--workshop-fg); }
+.type.preprint   { background: var(--preprint-bg); color: var(--preprint-fg); }
 .pub-links a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
 .sub { font-size: 15px; margin: 8px 0 4px; }
 .sub ~ .sub { margin-top: 28px; }
