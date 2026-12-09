@@ -44,6 +44,17 @@ jobs:
           python3 scripts/build_gallery.py
           rm -rf media/gallery/.git
 
+      # GitHub Pages lets browsers cache files for 10 minutes, so a fresh page could pair with a stale
+      # style.css or script. Stamp the commit onto every local CSS/JS reference so each deploy gets new URLs.
+      - name: Cache-bust CSS and JS
+        run: |
+          v="${GITHUB_SHA::7}"
+          sed -i -E \
+            -e "s#(href|src)=\"(style\.css|theme\.js|albums\.js|gallery-data\.js)\"#\1=\"\2?v=$v\"#g" \
+            -e "s#import\('\./easter\.js'\)#import('./easter.js?v=$v')#g" \
+            index.html gallery.html
+          grep -c "?v=$v" index.html gallery.html
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
 
