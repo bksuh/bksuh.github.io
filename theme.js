@@ -1,4 +1,11 @@
 // Shared page script: dark/light theme, plus the CV placeholder note at the bottom.
+
+// The old Chirpy theme installed a cache-first service worker (/sw.min.js) that kept serving stale
+// pages. This site uses neither service workers nor the Cache API, so drop any that are left over.
+// (sw.min.js itself is now a kill switch for browsers that never get this far.)
+if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
+
 // Dark/light theme. Loaded in <head> so the saved theme applies before first paint.
 // No saved choice → follow the OS setting (handled in style.css via prefers-color-scheme).
 (() => {
